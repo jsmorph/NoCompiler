@@ -82,10 +82,8 @@ def nativeOffenders (env : Environment) (roots : Array Name) : Array (Name × St
   let mut seen : NameSet := {}
   let mut stack := roots
   let mut bad := #[]
-  let mut fuel := 10000000
-  while fuel > 0 do
-    fuel := fuel - 1
-    let some n := stack.back? | break
+  while h : stack.size > 0 do
+    let n := stack.back
     stack := stack.pop
     if seen.contains n then continue
     seen := seen.insert n

@@ -46,10 +46,10 @@ open NoCompiler.Tactic
   NoCompiler.Rel.refutesSMT: @[implemented_by NoCompiler.Rel.refutesSMTImpl] -/
 #guard_msgs in #nocompiler_native_guard NoCompiler.Rel.refutesSMT
 
--- … also when it is reached only through another definition (`decInfer` uses `refutesSMT`)
+-- The two references to `decInfer` must yield one finding for `refutesSMT`.
 /-- error: native guard failed:
   NoCompiler.Rel.refutesSMT: @[implemented_by NoCompiler.Rel.refutesSMTImpl] -/
-#guard_msgs in #nocompiler_native_guard NoCompiler.Rel.decInfer
+#guard_msgs in #nocompiler_native_guard NoCompiler.Rel.decInfer NoCompiler.Rel.decInfer
 
 namespace GuardTest
 

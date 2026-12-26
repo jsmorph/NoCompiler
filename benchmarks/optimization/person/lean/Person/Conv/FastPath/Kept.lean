@@ -57,11 +57,16 @@ theorem sp_of_WB {s : State} {w0 : Nat → Word} (hW : Person.Conv.FastPath.Epil
 def HeadF (w0 : Nat → Word) : Prop :=
   ∀ f ∈ Person.Conv.FastPath.Block.BCI.R.left.C.facts, Tm.pure 32 f = true → f.B (env0 w0) = true
 
-theorem headF_of_inv : ∀ w0 N u, Person.Conv.FastPath.Block.BCI.R.left.Inv (M := NoCompiler.ISA.RV64.Rel.Lowered.mach) NoCompiler.ISA.RV64.Rel.Lowered.isa w0 N 0 u → HeadF w0 := by
-  rintro w0 N u ⟨ρ, hch, -, -, hw, -⟩ f hf hp
-  have h := hch.2.2.2.2.2.2.2.2.2.2.1 f hf
+theorem headF_of_machine_inv {M : Gen.Mach} : ∀ w0 N u,
+    Person.Conv.FastPath.Block.BCI.R.left.Inv M Lowered.isa w0 N 0 u → HeadF w0 := by
+  rintro w0 N u ⟨ρ, ⟨_, _, _, _, _, _, _, _, _, _, facts, _⟩, _, _, hw, _⟩ f hf hp
+  have h := facts f hf
   unfold Tm.B at h ⊢
   rw [pure_eval (ρ := env0 w0) (ρ' := ρ) (fun i hi => (hw i hi).symm) f hp]; exact h
+
+theorem headF_of_inv : ∀ w0 N u,
+    Person.Conv.FastPath.Block.BCI.R.left.Inv Lowered.mach Lowered.isa w0 N 0 u → HeadF w0 :=
+  headF_of_machine_inv (M := Lowered.mach)
 
 /-- The facts the output's place needs: H, W ≤ 128, OD ≤ 256, the output below the block `sp`, and
     `sp < 2^60`. -/

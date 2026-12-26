@@ -338,7 +338,7 @@ fn canonical_certificate_proof(
             "certificate",
             has_hand,
             refinement,
-            "native_decide",
+            nocompiler_proof::axioms::kernel_only(),
         );
         (
             format!("{declarations}\ntheorem canonical : {claim} := {term}\n"),

@@ -998,7 +998,7 @@ fn prove_full_observations(
         "cert",
         !goals.is_empty(),
         o.require_refinement,
-        tactic,
+        o.kernel,
     );
     let proof_statement = if o.contextual_region {
         if !linked {
@@ -1011,6 +1011,10 @@ fn prove_full_observations(
             "contextual_equiv"
         };
         let (claim, derivation) = if o.bind_window {
+            let outside = crate::equivalence::fixed::check_true(
+                o.kernel,
+                "image comparison outside the window returned false",
+            );
             (
                 format!(
                     "{relation} ∧
@@ -1021,7 +1025,7 @@ fn prove_full_observations(
                 ),
                 format!(
                     "⟨{checked},
-      ELF.Image.Image.sameOutsideZ_inPlace (Z := [({lo}, {hi})]) (by {tactic})⟩"
+      ELF.Image.Image.sameOutsideZ_inPlace (Z := [({lo}, {hi})]) ({outside})⟩"
                 ),
             )
         } else {

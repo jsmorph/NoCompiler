@@ -2,6 +2,12 @@
 # Check whole-function replay of a patch, with the function ABI and loader held fixed.
 set -euo pipefail
 tool=${1:-${NOCOMPILER:-target/debug/nocompiler}}
+case ${NOCOMPILER_KERNEL_ONLY:-0} in
+    0) rejection='evaluated that the proposition'
+       outside_rejection=$rejection ;;
+    *) rejection='fixed observation check returned false'
+       outside_rejection='image comparison outside the window returned false' ;;
+esac
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 assemble() {
@@ -39,8 +45,10 @@ for cases in 'other unsound' 'original changed' 'original outside'; do
     rc=0
     pair "$left" "$right" --scope function > "$tmp/result" || rc=$?
     test "$rc" = 1
-    jq -e '.verdict == "not-proved" and .checker_verdict != "accept" and .entry_and_live_out_verified == false and
-        (.error | contains("evaluated that the proposition"))' "$tmp/result" >/dev/null
+    reason=$rejection
+    if [[ $right == outside ]]; then reason=$outside_rejection; fi
+    jq -e --arg rejection "$reason" '.verdict == "not-proved" and .checker_verdict != "accept" and
+        .entry_and_live_out_verified == false and (.error | contains($rejection))' "$tmp/result" >/dev/null
 done
 # A local proof must remain local, even when its entire observation matches.
 printf "exit 0x%x\n" "$((addr+8))" > "$tmp/slice.rel"
@@ -72,7 +80,7 @@ reject_object() {
     object_pair "$@" > "$tmp/result" 2>&1 || rc=$?
     test "$rc" = 1
     test ! -e "$tmp/rejected.o"
-    grep -q 'evaluated that the proposition' "$tmp/result"
+    grep -Fq "$rejection" "$tmp/result"
 }
 reject_object original.o bad rejected.o
 reject_object other.o good rejected.o
@@ -172,4 +180,4 @@ assemble vecBad 'ld4 {v0.8b,v1.8b,v2.8b,v3.8b},[x0],#32' 'st3 {v1.8b,v2.8b,v3.8b
 rc=0
 "$tool" equiv prove "$tmp/vecL.elf:sample" "$tmp/vecBad.elf:sample" --scope function > "$tmp/bad-store" || rc=$?
 [[ $rc == 1 ]]
-jq -e '.verdict == "not-proved" and (.error | contains("evaluated that the proposition"))' "$tmp/bad-store" >/dev/null
+jq -e --arg rejection "$rejection" '.verdict == "not-proved" and (.error | contains($rejection))' "$tmp/bad-store" >/dev/null

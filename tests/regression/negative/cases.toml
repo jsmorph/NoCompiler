@@ -242,6 +242,14 @@ run = ["{bin}/nocompiler-rel", "prove", "sumalign_l.s:sumalign_l", "sumalign_r.s
 accept_json = { verdict = "accept", proof = "total-left" }
 
 [[case]]
+id = "a64-prove-sumalign-kernel"
+label = "positive"
+what = "sumalign_l ~ sumalign_r with the signatures' buffer bounds in the Rust proposal"
+cwd = "examples/equivalence/a64"
+run = ["{bin}/nocompiler-rel", "prove", "sumalign_l.s:sumalign_l", "sumalign_r.s:sumalign_r", "--infer", "rust", "--kernel-only"]
+accept_json = { verdict = "accept", proof = "total-left", mode = "kernel", inference = "rust", typed = true }
+
+[[case]]
 id = "a64-prove-sumalign-noalign"
 label = "pending"
 what = "sumalign, neither signature with `8 ∣ ρ`: an unaligned pointer returns 0 on the left, the sum on the right"

@@ -453,6 +453,7 @@ pub(crate) fn propose(
 ) -> Result<Vec<String>, InferenceFailure> {
     let inspect =
         |side| Cfg::new(side).map_err(|err| InferenceFailure::new("unsupported_cfg", err));
+    let typed = super::typed(l, r);
     let (l_types, r_types) = (l.types.as_ref(), r.types.as_ref());
     let (l, r) = (inspect(l)?, inspect(r)?);
     let (ll, lr) = (l.loops(), r.loops());
@@ -466,7 +467,7 @@ pub(crate) fn propose(
             ),
         ));
     }
-    let head = format!(
+    let mut head = format!(
         "outs {}\nzone {zone}\n",
         outs.iter()
             .map(|&q| ABI.names[q as usize])
@@ -484,11 +485,12 @@ pub(crate) fn propose(
     }
     let sigs = (l_types.map(|t| &t.1.sig), r_types.map(|t| &t.1.sig));
     let runs = samples.runs(&l, &r, &ll, &lr, outs, zone, sigs)?;
-    // the buffers the samples access: entry facts (no wrap, no overlap with each other or the
-    // stack), as on RV64 (`infer::buffer_facts`)
-    let mut head = head;
-    for f in buffer_facts_for(&a64_buffers(runs, zone), zone, ABI.names) {
-        head += &format!("pre {f}\n");
+    // Typed pairs use the signatures' bounds.  A sampled extent can exceed the
+    // caller's buffer and introduce an entry condition that fails sigPreOk2.
+    if !typed {
+        for f in buffer_facts_for(&a64_buffers(runs, zone), zone, ABI.names) {
+            head += &format!("pre {f}\n");
+        }
     }
     let candidates = loop_candidates(runs, &ll, &lr, &head, ABI, &[]);
     if candidates.is_empty() {

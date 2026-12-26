@@ -5,9 +5,8 @@ lowering (v4/oom-log.md, 2026-12-06 05:09-06:15: 293 x 1024 = 300,032 rows).
   genmod.py S n per OUT     # S segments of n rows, `per` segments per module, into OUT/Big/
   runmod.sh OUT M           # builds Seg*, Table, Chk*, Final one lean process at a time
 
-The library modules Big/{ReplaceCtx,CtxSeg,Toy} are copies of NoCompiler.Rel.ReplaceCtx,
-NoCompiler.Rel.ReplaceCtxSeg and Tests.Rel.CtxScale.Toy (imports renamed), so the run needs only
-the project's built oleans for their imports. Edit S= in runmod.sh to point at the work dir.
+genmod.py prints M.  runmod.sh builds Tests.Rel.CtxScale.Toy with the project toolchain,
+then writes the generated modules' oleans to OUT/out/Big and measurements to OUT/log.txt.
 """
 import sys, os
 # genmod.py S n per outdir : S segments of n rows, `per` segments per module

@@ -41,11 +41,20 @@ theorem pdot_split (M : Word → Byte) (x f0 f1 : Word) :
   | 0 => by simp [pdot, cdot]
   | n + 1 => by rw [pdot, cdot, cdot, pdot_split M x f0 f1 n, wpk, split_step]
 
+private theorem setWidth_signExtend {w m n : Nat} (x : BitVec w) (h : m ≤ n) :
+    (x.signExtend n).setWidth m = x.signExtend m := by
+  apply BitVec.eq_of_getLsbD_eq
+  intro i hi
+  simp [BitVec.getElem_signExtend, hi, Nat.lt_of_lt_of_le hi h]
+
 /-- One step of `cdot_trunc`, on the bytes. -/
 theorem trunc_step (C : BitVec 64) (D : BitVec 32) (a b : BitVec 8) (h : C.setWidth 32 = D) :
     (C + (a.signExtend 64 + 128) * b.signExtend 64).setWidth 32 =
       D + b.signExtend 32 * (a.signExtend 32 + 128) := by
-  subst h; bv_decide
+  have le : 32 ≤ 64 := by decide
+  rw [BitVec.setWidth_add _ _ le, h, BitVec.setWidth_mul _ _ le, BitVec.setWidth_add _ _ le,
+    setWidth_signExtend _ le, setWidth_signExtend _ le, BitVec.mul_comm]
+  rfl
 
 /-- The 32-bit truncation of a channel's 64-bit dot product is the original's. -/
 theorem cdot_trunc (M : Word → Byte) (x f : Word) :

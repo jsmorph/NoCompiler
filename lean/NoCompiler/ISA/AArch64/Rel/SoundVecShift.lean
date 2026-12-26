@@ -214,6 +214,7 @@ theorem cov_vImmShift (C : Ctx ld ρ σ s p) (q op : Bool) (immh : BitVec 4) (im
   have h0' : (immh == 0#4) = false := by simpa using h0
   have he := shE_ok immh immb
   obtain ⟨hsl, hsr, hsr0, hle⟩ := shE_shl immh immb h0
+  have hsr_ne := mt eq_of_beq (Nat.ne_of_gt hsr0)
   have hlt : shE immh immb < 128 := by have := okE_le he; omega
   unfold NoCompiler.ISA.AArch64.exec execInstWithSvc
   simp only [h0', Bool.false_eq_true, if_false]
@@ -339,7 +340,7 @@ theorem cov_vImmShift (C : Ctx ld ρ σ s p) (q op : Bool) (immh : BitVec 4) (im
     rw [sxT_W ρ he, BitVec.toInt_signExtend_of_le (okE_le he), rdL_V C rn he hi] at h1
     rw [simdLaneSInt_lane he]
     unfold aslRShr
-    rw [if_neg (by simp; omega)]
+    rw [ite_eq_right hsr_ne]
     simpa [Nat.shiftLeft_eq] using h1
   split at hv
   · -- sshll
@@ -430,14 +431,14 @@ theorem cov_vImmShift (C : Ctx ld ρ σ s p) (q op : Bool) (immh : BitVec 4) (im
     · unfold aslRShr
       cases op
       · simp only [Bool.false_eq_true, if_false]
-        rw [if_neg (by simp; omega)]
+        rw [ite_eq_right hsr_ne]
         have h1 := iarg_srai (ρ := ρ) (okE_le he) (sxT (shE immh immb) (rdL σ rn.toNat (shE immh immb) i))
           (2 * shE immh immb - (immh ++ immb).toNat)
         rw [sxT_W ρ he, BitVec.toInt_signExtend_of_le (okE_le he), rdL_V C rn he hi] at h1
         rw [simdLaneSInt_lane he]
         simpa [Nat.shiftLeft_eq] using h1
       · simp only [if_true]
-        rw [if_neg (by simp; omega)]
+        rw [ite_eq_right hsr_ne]
         rw [simdLaneUInt_lane he]
         simp only [Bool.false_eq_true, ↓reduceIte, Nat.shiftLeft_eq, Nat.one_mul,
           Int.ofNat_eq_natCast, ← Int.natCast_ediv]

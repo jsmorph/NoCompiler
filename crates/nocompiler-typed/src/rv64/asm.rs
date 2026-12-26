@@ -202,10 +202,24 @@ struct Line<'a> {
     annot: Option<&'a str>,
 }
 
+fn comment_start(raw: &str) -> Option<usize> {
+    let mut quoted = false;
+    let mut chars = raw.char_indices();
+    while let Some((i, c)) = chars.next() {
+        match c {
+            '\\' if quoted => {
+                chars.next();
+            }
+            '"' => quoted = !quoted,
+            '#' if !quoted => return Some(i),
+            _ => {}
+        }
+    }
+    None
+}
+
 fn split_line(no: usize, raw: &str) -> Line<'_> {
-    // A comment starts at the first `#`; it is an annotation when it starts with `#:`
-    // (a `#:` later inside an ordinary comment is just text).
-    let (body, annot) = match raw.find('#') {
+    let (body, annot) = match comment_start(raw) {
         Some(i) if raw[i..].starts_with("#:") => (&raw[..i], Some(raw[i + 2..].trim())),
         Some(i) => (&raw[..i], None),
         None => (raw, None),
@@ -1393,6 +1407,25 @@ done:
         assert_eq!(
             b.bytes,
             vec![Some(0), Some(0), Some(0), Some(b'a'), Some(b'\n'), Some(0)]
+        );
+    }
+
+    #[test]
+    fn hashes_in_string_data() {
+        let p = parse(
+            r##".section .rodata
+msg:
+    .ascii "#[allow(x)]", "\"#:text\"" # comment #: fn ignored
+"##,
+        )
+        .unwrap();
+        assert_eq!(
+            p.data["msg"].bytes,
+            b"#[allow(x)]\"#:text\""
+                .iter()
+                .copied()
+                .map(Some)
+                .collect::<Vec<_>>()
         );
     }
 

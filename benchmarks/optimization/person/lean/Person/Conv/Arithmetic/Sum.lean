@@ -16,8 +16,7 @@ These lemmas equate them, lane by lane, for the hand goals of the per-cell certi
 - `lane_lo_sum` / `lane_hi_sum`: the candidate's two lanes (as it extracts them) are the original's
   two sums (`Person.Conv.Arithmetic.Fuse.fuse_lo` / `fuse_hi`, at most 256 terms).
 
-`wsum32` is the same definition as `NoCompiler.Rel.Reorder.wsum32` (they meet by `rfl` once
-rel/reorder-sum is in the base). `bv_decide` (example library) for the one-term identity.
+`wsum32` agrees with `NoCompiler.Rel.Reorder.wsum32` by definition.
 -/
 
 namespace Person.Conv.Arithmetic.Sum
@@ -49,7 +48,9 @@ theorem orig_term (a b : BitVec 8) :
     (((((128#64).setWidth 32 + (a.signExtend 64).setWidth 32).signExtend 64).setWidth 32 *
         (b.signExtend 64).setWidth 32).signExtend 64).setWidth 32 =
       b.signExtend 32 * (a.signExtend 32 + 128) := by
-  bv_decide
+  simp only [setWidth_signExtend _ (by decide : 32 ≤ 64), BitVec.signExtend_eq]
+  rw [BitVec.mul_comm, BitVec.add_comm]
+  rfl
 
 theorem lb_eq (M : Word → Byte) (a : Word) : loadVal .lb M a = (M a).signExtend 64 := by
   simp only [loadVal, Machine.readLE]

@@ -41,7 +41,7 @@ theorem pdot_split (M : Word → Byte) (x f0 f1 : Word) :
   | 0 => by simp [pdot, cdot]
   | n + 1 => by rw [pdot, cdot, cdot, pdot_split M x f0 f1 n, wpk, split_step]
 
-private theorem setWidth_signExtend {w m n : Nat} (x : BitVec w) (h : m ≤ n) :
+theorem setWidth_signExtend {w m n : Nat} (x : BitVec w) (h : m ≤ n) :
     (x.signExtend n).setWidth m = x.signExtend m := by
   apply BitVec.eq_of_getLsbD_eq
   intro i hi

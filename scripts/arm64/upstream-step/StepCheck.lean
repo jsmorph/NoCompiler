@@ -1,9 +1,9 @@
 import Arm64.Trusted.ISA.Semantics
 
 /-
-B-13: nocompiler's AArch64 machine (`NoCompiler.ISA.AArch64.HwStepUp` and `fetchMem`,
-lean/NoCompiler/A64/Adequacy.lean) is upstream's `Arm64.Step` for a program without hooks,
-with the program's supervisor-call handler. Checked against the pinned upstream checkout by
+B-13: `HwStepUp` and `fetchMem` from lean/NoCompiler/ISA/AArch64/Model/Adequacy.lean
+use the upstream decoder and evaluator here.  The comparison assumes a program without
+hooks and uses its supervisor-call handler.  Checked against the pinned upstream checkout by
 check.sh, which pastes the definitions between the BEGIN/END markers of Adequacy.lean at
 DEFINITIONS below (with `Word` as `BitVec 64`). Not part of nocompiler's build.
 -/

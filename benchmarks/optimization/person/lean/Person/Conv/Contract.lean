@@ -142,13 +142,7 @@ theorem fast_same (T : Typed.TokEnv) (heads : Heads T) :
     heads s ⟨he, hh, hg, hhigh, hsd, (ι, F), hpre, hlay, hlo, hhi⟩ s' r' run runR
   obtain ⟨uE, vE, lu, rv, outL, outR, exitL, exitR, mem, frameL, frameR⟩ :=
     Person.Conv.FastPath.Reorder.PairCell.nest_of_hcell w0 NL NR T nL nR invL invR shifts agree tailL tailR
-  have head : Person.Conv.FastPath.Kept.HeadF w0 := by
-    obtain ⟨ρ, cut, _, _, regs, _⟩ := invL
-    intro f hf pure
-    have h := cut.2.2.2.2.2.2.2.2.2.2 f hf
-    unfold Tm.B at h ⊢
-    rw [pure_eval (ρ := env0 w0) (ρ' := ρ) (fun i hi => (regs i hi).symm) f pure]
-    exact h
+  have head := Person.Conv.FastPath.Kept.headF_of_machine_inv (M := Lowered.machU uq) w0 NL u0 invL
   have keepL : Person.Conv.FastPath.Kept.KeptL s uE :=
     Person.Conv.FastPath.Kept.kept_stable (Out := fun x => Person.Conv.FastPath.Summary.InOut R w0 x ∨ R.left.WZ NoCompiler.ISA.RV64.Rel.Lowered.isa w0 x)
       (fun k hk x hx h => h.elim

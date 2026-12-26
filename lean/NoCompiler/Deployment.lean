@@ -70,6 +70,7 @@ import NoCompiler.Deployment.ELF.Basic
 import NoCompiler.Deployment.ELF.FilePath
 import NoCompiler.Deployment.ELF.Read
 import NoCompiler.Deployment.ELF.Image
+import NoCompiler.Deployment.ELF.ImageZonesFast
 import NoCompiler.Deployment.ELF.RV64.Basic
 import NoCompiler.Deployment.ELF.RV64.DefBinary
 import NoCompiler.Deployment.ELF.RV64.Multi

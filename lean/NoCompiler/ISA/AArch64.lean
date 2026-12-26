@@ -5,6 +5,7 @@ import NoCompiler.ISA.AArch64.Model.Adequacy
 import NoCompiler.ISA.AArch64.Model.Env
 import NoCompiler.ISA.AArch64.Ext.Lemmas
 import NoCompiler.ISA.AArch64.Model.Lemmas
+import NoCompiler.ISA.AArch64.Model.Unchanged
 import NoCompiler.ISA.AArch64.Lowering
 import NoCompiler.ISA.AArch64.Lowering.AccessFlow
 import NoCompiler.ISA.AArch64.Lowering.Address
@@ -69,6 +70,7 @@ import NoCompiler.ISA.AArch64.Rel.ApproxSig
 import NoCompiler.ISA.AArch64.Rel.Blocks
 import NoCompiler.ISA.AArch64.Rel.SameCall
 import NoCompiler.ISA.AArch64.Rel.SelfCall
+import NoCompiler.ISA.AArch64.Rel.SelfExplain
 import NoCompiler.ISA.AArch64.Rel.SigPre
 import NoCompiler.ISA.AArch64.Rel.SoundCarry
 import NoCompiler.ISA.AArch64.Rel.SoundData

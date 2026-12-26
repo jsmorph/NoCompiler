@@ -5,6 +5,7 @@ import NoCompiler.Tactic.Symbolic
 import NoCompiler.Tactic.AArch64
 import NoCompiler.Tactic.Armv7EM
 import NoCompiler.Tactic.SegmentVC
+import NoCompiler.Tactic.SignedProduct
 
 /-!
 # NoCompiler as a Lean library: tactics

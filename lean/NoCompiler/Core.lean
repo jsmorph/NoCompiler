@@ -12,6 +12,7 @@ import NoCompiler.Core.Point
 import NoCompiler.Core.ObservableComposition
 import NoCompiler.Core.RefineTrans
 import NoCompiler.Core.ReplaySummary
+import NoCompiler.Core.RunMatch
 
 /-!
 `NoCompiler.Core`: the ISA-independent core: reachability, ranks, refinement, equivalence and

@@ -70,8 +70,16 @@ def regs (r : Reg4) : Word32 :=
   | 14 => 0x50001
   | _ => 0
 
-def initial : State :=
-  ⟨regs, RelCheck.eL, false, false, false, false, false, 0, image imgL, false⟩
+def initial : State where
+  regs := regs
+  pc := RelCheck.eL
+  flagN := false
+  flagZ := false
+  flagC := false
+  flagV := false
+  flagQ := false
+  itState := 0
+  mem := image imgL
 
 def values : Val := fun
   | 0 => 0x30000

@@ -56,6 +56,20 @@ sum:
 
 ## 1. Install
 
+The `lean-4.36` branch uses Lean 4.36.0.  From the repository root, `(cd lean && lake build NoCompiler)` builds the library.  A Lean 4.36 project can import the library with this entry in `lakefile.toml`.  Lake records the commit in `lake-manifest.json`.
+
+```toml
+[[require]]
+name = "nocompiler"
+git = "https://github.com/jsmorph/NoCompiler.git"
+rev = "lean-4.36"
+subDir = "lean"
+```
+
+The library and examples build on Lean 4.36.  The full `lake build` also tests native evaluation.  Its guard currently rejects the `@[implemented_by]` declarations that Lean 4.36 generates for constructor indices.  The [kernel-only mode](docs/trust.md#2-proof-modes) checks proofs with the three standard axioms.  Commands that require native evaluation, including Thumb framed proofs, remain blocked.
+
+The installer and `cargo install` use upstream releases.  The source build uses the current checkout.
+
 Quick install (CLI and prebuilt Lean project):
 
 ```sh

@@ -3,18 +3,17 @@
 //! * the word is `llvm-mc`'s encoding of the corpus text (clang's integrated assembler, the
 //!   same MC layer, assembles every file of `tests/corpus/typed/{a64,musl-a64}` and
 //!   `examples/typed/a64`; the linked `.text` is read back);
-//! * upstream's `Arm64.decode` (vendored, the trusted base): the decoded `Instr` is printed in
+//! * the vendored `Arm64.decode` with NoCompiler's floating-point changes: the decoded `Instr` is printed in
 //!   LLVM's base syntax (`lean/Tests/ISA/AArch64/Print.lean`, through `a64exec print`) and assembled again
 //!   by `llvm-mc`; the encoding must be the word;
 //! * `nocompiler-arch`'s objdump-compatible decoder: its text, assembled by `llvm-mc`, must be
 //!   the word too.
 //!
-//! Where the re-encoding differs, the test asks upstream to decode the new word: the same
+//! Where the re-encoding differs, the test asks the model to decode the new word: the same
 //! `Instr` means two encodings of one instruction (e.g. `ldr` with a scaled and `ldur` with an
 //! unscaled offset are distinct in `Instr`, so that is not one of them); a different `Instr` is
-//! a disagreement. A word upstream does not decode, a text `llvm-mc` rejects, and a
+//! a disagreement. A word the model does not decode, a text `llvm-mc` rejects, and a
 //! disagreement are listed; the known ones (with reasons) are in `KNOWN`, anything else fails.
-//! Upstream's files are vendored unmodified: a bug found there is recorded, not fixed.
 //!
 //! Needs clang, ld.lld, llvm-mc and lake; prints SKIPPED without them.
 

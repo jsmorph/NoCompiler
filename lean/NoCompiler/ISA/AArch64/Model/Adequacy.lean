@@ -7,16 +7,16 @@ import NoCompiler.Machine.Word64
 /-
 What an AArch64 `Exec` proof says about the machine (B-13; RISC-V's NoCompiler/Adequacy.lean).
 
-The machine `NoCompiler.ISA.AArch64.HwStep svc` is upstream's step relation (`Arm64.Step`, in the upstream file
-`Arm64/Trusted/ISA/Semantics.lean`, not vendored) for a program without hooks (`HwStepUp`):
-fetch the word at pc from memory (4-byte aligned, executable, decodable: upstream's
-`Program.fetchMem`), execute it with upstream's evaluator and a supervisor-call handler `svc`,
-or halt when nothing can be fetched; and, where the word is an instruction of nocompiler's
-extension layer (`fetchExt`, docs/implementation/isa.md), the extension's execution instead of
-the halt. The decoded FCVTN/FCVTL binary32/binary64 forms use the local conversion evaluator.
+The machine `NoCompiler.ISA.AArch64.HwStep svc` follows `Arm64.Step` for a program without
+hooks (`HwStepUp`).  It uses the local decoder and evaluator, including NoCompiler's
+floating-point changes.  It fetches an aligned, executable word at pc and executes the
+decoded instruction with a supervisor-call handler `svc`.  The extension layer handles
+additional instructions (`fetchExt`, docs/implementation/isa.md).  The machine halts if
+neither fetch succeeds.
+The decoded FCVTN/FCVTL binary32/binary64 forms use the local conversion evaluator.
 It checks no permission of nocompiler's and knows no image.
-The step is restated here so that upstream's Linux syscall model stays out of the trusted base;
-the restatement is checked against upstream's (scripts/arm64/upstream-step/).
+The comparison with `Arm64.Step` in scripts/arm64/upstream-step/ uses the pinned DeepMind
+decoder and evaluator on both sides.
 
 Given that memory holds the code image, executable (`Code.LoadedA`, the loader's job) and that
 nothing `P` lets the program write overlaps the code (`Protected`, a hypothesis of every

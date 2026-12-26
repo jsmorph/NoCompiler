@@ -24,7 +24,7 @@ flowchart LR
 | ISA | Semantics | Status |
 | --- | --- | --- |
 | RV64 (RV64IM + Zba + Zbb) | Own model, plus a mixed-width variant with compressed instructions for whole programs | Typed and relational, proved |
-| AArch64 | Google DeepMind's Arm model (Armv8.0-A and a few later features), vendored unmodified, plus an extension layer | Typed and relational, proved |
+| AArch64 | Google DeepMind's Arm model with NoCompiler's floating-point changes and a separate extension layer | Typed and relational, proved |
 | Thumb-2 (Cortex-M4/M7 and Cortex-M33 subset) | Own model, integer and DSP subset | Experimental. Typed and relational, proved; C/C++ frontend, no FPU |
 
 ## 1. RV64
@@ -75,19 +75,20 @@ All of these lower to micro-operations, with the three lowering obligations prov
 
 ### 2.1 The vendored model
 
-- The decoder and semantics are six files of the Google DeepMind code-verification model, vendored
-  unmodified. A script checks this.
-- The hardware step `HwStepUp` is upstream's step without hooks, proved equal to it against a pinned upstream.
+NoCompiler uses six files from [Google DeepMind’s Arm model](https://github.com/google-deepmind/code-verification/tree/8c8d371f1962ac73435c8eb148678991f5c3470d/arm64-semantics/Arm64/Trusted/ISA).  NoCompiler added [vector floating-point arithmetic](https://github.com/nocompiler-dev/NoCompiler/commit/5f5a17dd6fcf1a68a20d06df2cb0e7eade43e738) and [scalar pairwise add and indexed multiplication](https://github.com/nocompiler-dev/NoCompiler/commit/5b5ef78a6fdd3e1f8bdf41404342dae4ea117715).
+
+The [file audit](../../scripts/arm64/check-vendor.sh) compares the local tree with [NoCompiler before the port](https://github.com/nocompiler-dev/NoCompiler/tree/4078eed16e2512f731f5d5048e35a677c9aaf28e/lean/isa/aarch64/Arm64).  It checks the Git blob IDs of `Syntax`, `Decode`, and `Eval` at both revisions.  It requires identical copies of `Memory`, `State`, `Float`, and the license.  The command `scripts/arm64/check-vendor.sh` fetches missing revisions.  For an offline check, it accepts the two local repositories as arguments, DeepMind first.
+
+The [step theorem](../../scripts/arm64/upstream-step/StepCheck.lean) compares `HwStepUp` with `Arm64.Step` for programs without hooks.  Both sides use the decoder and evaluator from the pinned DeepMind revision.  The theorem covers that revision’s instructions.  NoCompiler’s added instructions need separate checks.
 
 ### 2.2 The extension layer
 
-It adds instruction families upstream lacks (currently dot product, `SDOT` / `UDOT`, and integer
-multiply by element, `MUL` / `MLA` / `MLS` / `SMULL` / `UMLAL` … `Vm.h[i]` / `Vm.s[i]`) without changing
-upstream:
+The separate extension layer handles dot product (`SDOT`, `UDOT`) and integer multiplication
+by element (`MUL`, `MLA`, `MLS`, `SMULL`, and `UMLAL` with `Vm.h[i]` or `Vm.s[i]`).
 
-- It decodes only words upstream does not decode, so no upstream word changes meaning.
-- A second step constructor, `Step.ext`, steps an extension instruction under the same conditions as upstream
-  ones. The hardware step runs the extension's execution on an extension word.
+- It decodes only words the vendored decoder leaves undefined.
+- `Step.ext` applies the same execution conditions to extension instructions.  The hardware
+  step uses the extension evaluator for those words.
 - Each instruction declares its memory access (both families are pure). A family without one does not step, so
   code using it is rejected.
 

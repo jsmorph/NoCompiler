@@ -8,9 +8,9 @@ import NoCompiler.ISA.AArch64.Model.Env
 /-
 The AArch64 machine as nocompiler's proofs step through it.
 
-The instruction set is upstream's (lean/isa/aarch64/Arm64, vendored unmodified): `Arm64.decode` and
-`Arm64.execInstWithSvc` over `Arm64.State`. This file adds what NoCompiler/Step.lean adds for
-RISC-V, and nothing else:
+The machine uses `Arm64.decode` and `Arm64.execInstWithSvc` over `Arm64.State` from DeepMind's
+model with NoCompiler's floating-point changes (docs/implementation/isa.md).  Its step relation
+has these conditions:
 
 * the instruction comes from the code image (`Code`, the `.text` words), not from memory;
 * every load and store lies in the permission `P` (`InstrOk`), byte by byte;

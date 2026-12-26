@@ -86,19 +86,18 @@ goal module: build it first (`lake build Person.Requant.Goals`). These goals use
 
 ## Axioms
 
-Besides the standard ones (`propext`, `Classical.choice`, `Quot.sound`), the theorem trusts the Lean
-compiler. On Lean v4.35 this shows as per-call axioms, which replace `Lean.ofReduceBool`:
+The theorem uses `propext`, `Classical.choice`, and `Quot.sound` and trusts the Lean compiler.
+Lean 4.36 records a separate axiom for each call to `bv_decide` or `native_decide`.
 - `bv_decide` in the 12 requant goals (`Person.Requant.Goals.<goal>._native.bv_decide.ax_…`): the SAT
   certificates are checked by compiled code;
 - `native_decide` in the region's checks (`Person.Requant.Relation.<check>._native.native_decide.ax_…`:
   the path check `rel_ok`, the table `tab_ok`, the typed checks and the certificate checks of
   `Person.Requant.Region`, under `nocompiler.native`).
 
-`native_decide` runs the compiled definition. Where a definition has `@[implemented_by]` or
-`@[extern]` (or is `opaque`, `partial` or `unsafe`), the compiled code is not the definition: for
-example `refutesSMT` calls an SMT solver. `Person.NativeGuard` (`#native_guard`) walks every
-constant the region's theorems reach and fails if one outside Lean's core is such a definition (it
-finds none of 6,618). It also checks a negative.
+`Person.NativeGuard` walks the constants the region’s theorems reach.  Outside Lean core it
+rejects `extern`, `opaque`, `partial`, and `unsafe` definitions.  For `implemented_by` it uses
+the library’s [constructor index check](../../../docs/trust.md#2-proof-modes).  The negative
+test requires the guard to reject `refutesSMT`, which calls an SMT solver.
 
 ## Checks outside CI
 

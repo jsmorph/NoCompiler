@@ -2,9 +2,7 @@ import NoCompiler
 import NoCompiler.Tactic.NativeGuard
 
 /-!
-Native-default proof mode (docs/trust.md, "Proof modes"): every checker the tools evaluate with
-`native_decide` must not reach a non-core `@[implemented_by]`/`@[extern]` definition, so the
-compiled code is the code of the definitions the kernel sees. Each line fails the build otherwise.
+The native guard checks each entry point the tools evaluate with `native_decide`.
 -/
 
 open NoCompiler.Tactic
@@ -52,3 +50,37 @@ open NoCompiler.Tactic
 /-- error: native guard failed:
   NoCompiler.Rel.refutesSMT: @[implemented_by NoCompiler.Rel.refutesSMTImpl] -/
 #guard_msgs in #nocompiler_native_guard NoCompiler.Rel.decInfer
+
+namespace GuardTest
+
+inductive Spine (α : Type u) : Nat → Type u where
+  | nil : Spine α 0
+  | cons (x : α) (xs : Spine α n) : Spine α (n + 1)
+
+#nocompiler_native_guard Spine.ctorIdx
+
+set_option genCtorIdx false in
+inductive BadCases where | left | right
+
+unsafe def BadCases.ctorIdx._impl (x : BadCases) : Nat := getObjTagNat x
+@[implemented_by BadCases.ctorIdx._impl]
+def BadCases.ctorIdx (x : BadCases) : Nat :=
+  BadCases.casesOn (motive := fun x => Nat) x (nat_lit 1) (nat_lit 0)
+
+/-- error: native guard failed:
+  GuardTest.BadCases.ctorIdx: @[implemented_by GuardTest.BadCases.ctorIdx._impl] -/
+#guard_msgs in #nocompiler_native_guard BadCases.ctorIdx
+
+set_option genCtorIdx false in
+inductive BadTag where | left | right
+
+unsafe def BadTag.ctorIdx._impl (x : BadTag) : Nat := getObjTagNat x + 1
+@[implemented_by BadTag.ctorIdx._impl]
+def BadTag.ctorIdx (x : BadTag) : Nat :=
+  BadTag.casesOn (motive := fun x => Nat) x (nat_lit 0) (nat_lit 1)
+
+/-- error: native guard failed:
+  GuardTest.BadTag.ctorIdx: @[implemented_by GuardTest.BadTag.ctorIdx._impl] -/
+#guard_msgs in #nocompiler_native_guard BadTag.ctorIdx
+
+end GuardTest

@@ -66,7 +66,7 @@ rev = "lean-4.36"
 subDir = "lean"
 ```
 
-The library and examples build on Lean 4.36.  The full `lake build` also tests native evaluation.  Its guard currently rejects the `@[implemented_by]` declarations that Lean 4.36 generates for constructor indices.  The [kernel-only mode](docs/trust.md#2-proof-modes) checks proofs with the three standard axioms.  Commands that require native evaluation, including Thumb framed proofs, remain blocked.
+The full build, `(cd lean && lake build)`, tests both [proof modes](docs/trust.md#2-proof-modes).  Kernel-only mode accepts the three standard axioms.  Native mode also trusts the Lean compiler and runtime.  Its guard checks both definitions of the constructor indices Lean 4.36 generates.
 
 The installer and `cargo install` use upstream releases.  The source build uses the current checkout.
 

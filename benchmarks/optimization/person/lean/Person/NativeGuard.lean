@@ -1,3 +1,4 @@
+import NoCompiler.Tactic.NativeGuard
 import Lean
 import Person.Requant.Region
 import NoCompiler.Rel.Checker.Smt
@@ -13,7 +14,8 @@ The same holds for a `partial` or `unsafe` definition and for an `opaque` one.
 
 `#native_guard t₁ … tₙ` walks every constant the theorems `tᵢ` reach (their statements and
 proofs, through definitions' bodies, transitively), and fails if one outside Lean's core
-(`Init`, `Std`, `Lean`) is `implemented_by`, `extern`, `opaque`, `partial` or `unsafe`.
+(`Init`, `Std`, `Lean`) is `extern`, `opaque`, `partial`, `unsafe`, or has a replacement other
+than a constructor index checked by `NoCompiler.Tactic.isGeneratedCtorIdx`.
 -/
 
 namespace Person.NativeGuard
@@ -30,7 +32,8 @@ def inCore (env : Environment) (n : Name) : Bool :=
 /-- Why compiled code for `n` may not be its definition, if it may not. -/
 def flag (env : Environment) (ci : ConstantInfo) : Option String :=
   let n := ci.name
-  if (Compiler.implementedByAttr.getParam? env n).isSome then some "implemented_by"
+  if (Compiler.getImplementedBy? env n).any (fun g => !NoCompiler.Tactic.isGeneratedCtorIdx env n g) then
+    some "implemented_by"
   else if isExtern env n then some "extern"
   else if ci.isUnsafe then some "unsafe"
   else if ci.isPartial then some "partial"
@@ -76,8 +79,7 @@ elab "#native_guard " ids:ident* : command => do
   let roots ← ids.mapM fun id => liftCoreM (realizeGlobalConstNoOverloadWithInfo id)
   let (count, bad) := walk env roots
   if bad.isEmpty then
-    logInfo m!"native_guard: {count} constants outside the core, none implemented_by, extern, \
-      opaque, partial or unsafe"
+    logInfo m!"native_guard: checked {count} constants outside the core"
   else
     throwError m!"native_guard: {bad.size} constants whose compiled code may not be their \
       definition: {bad.toList.map fun (n, w) => s!"{n} ({w})"}"

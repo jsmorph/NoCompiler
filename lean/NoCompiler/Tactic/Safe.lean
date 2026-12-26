@@ -54,8 +54,7 @@ def kernelRfl (xs : Array Expr) (ty : Expr) : MetaM Expr := do
     catch _ => throwError "nocompiler: the checker rejects{indentExpr ty}"
   return mkAppN (mkConst name) xs
 
-/-- `native_decide` on a closed `b = true`, after the native guard (`NativeGuard.lean`: no
-    non-core `@[implemented_by]`/`@[extern]` reachable from the goal). -/
+/-- `native_decide` on a closed `b = true` after checking its native dependencies. -/
 def nativeRfl (xs : Array Expr) (ty : Expr) : TacticM Expr := do
   unless xs.isEmpty do
     throwError "nocompiler.native: not with residual obligations (the check mentions their proofs)"
